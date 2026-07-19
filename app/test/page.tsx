@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { BlendedCoin } from "@/lib/blend";
 import { KNOWN_MEME_IDS, getSignature } from "@/lib/morph";
@@ -33,14 +33,6 @@ export default function TestPage() {
   const [flareId, setFlareId] = useState<string | null>(null);
   const [customId, setCustomId] = useState("");
   const [customWeight, setCustomWeight] = useState(0);
-
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "auto";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
 
   const activeIds = KNOWN_MEME_IDS.filter((id) => (weights[id] || 0) > 0);
   const hasCustom = customId.trim().length > 0 && customWeight > 0;
@@ -101,13 +93,13 @@ export default function TestPage() {
   }
 
   return (
-    <main style={{ overflow: "visible", height: "auto", minHeight: "100vh" }}>
-      <div style={{ position: "fixed", inset: 0, zIndex: 0 }}>
+    <main style={{ overflow: "hidden", height: "100vh" }}>
+      <div style={{ position: "fixed", inset: 0, right: 340, zIndex: 0 }}>
         {coins.length > 0 && <CreatureCanvas coins={coins} energy={energy / 100} />}
         {coins.length === 0 && <p className="loading-msg">move a slider</p>}
       </div>
 
-      <div className="hud" style={{ position: "fixed", pointerEvents: "none", zIndex: 1 }}>
+      <div className="hud" style={{ position: "fixed", right: 340, pointerEvents: "none", zIndex: 1 }}>
         <div>
           <p className="title">
             WANNA<span className="accent">BE</span> — TEST MODE
@@ -117,8 +109,6 @@ export default function TestPage() {
           </p>
         </div>
       </div>
-
-      <div style={{ height: "100vh" }} />
 
       <div className="test-panel">
         <div className="test-row test-actions">
