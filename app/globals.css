@@ -118,3 +118,77 @@ canvas {
   color: var(--faded);
   letter-spacing: 0.1em;
 }
+
+/* --- test/tuning page --- */
+.test-panel {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(10, 8, 20, 0.55);
+  backdrop-filter: blur(6px);
+}
+.test-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 44px auto auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+.test-row label {
+  color: var(--faded);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.test-row input[type="range"] {
+  width: 100%;
+  accent-color: #ff5636;
+}
+.test-row span {
+  text-align: right;
+  font-weight: 700;
+}
+.test-row button {
+  background: transparent;
+  border: 1px solid var(--faded);
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 0.68rem;
+  padding: 4px 8px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.test-row button:hover {
+  border-color: var(--paper);
+}
+.test-actions {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.test-actions button {
+  padding: 8px;
+  border-color: var(--paper);
+}
+.test-text {
+  background: transparent;
+  border: 1px solid var(--faded);
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  grid-column: span 1;
+}
+.test-rule {
+  border-top: 1px dashed rgba(255, 255, 255, 0.15);
+  margin: 6px 0;
+}
+.test-note {
+  color: var(--faded);
+  font-size: 0.7rem;
+  text-align: center;
+  margin-top: 8px;
+}

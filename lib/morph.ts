@@ -307,6 +307,8 @@ const SIGNATURES: Record<string, MemeSignature> = {
   },
 };
 
+export const KNOWN_MEME_IDS = Object.keys(SIGNATURES);
+
 // deterministic procedural signature for unknown coins: a few stable
 // lumps derived from the id hash, neutral face, hashed hue. Same coin
 // always looks the same.

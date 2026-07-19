@@ -1,5 +1,5 @@
 import { CoinSnapshot } from "./coingecko";
-import { getVisualSignature } from "./identity";
+import { getSignature } from "./morph";
 
 export type BlendedCoin = {
   id: string;
@@ -11,7 +11,6 @@ export type BlendedCoin = {
   hue: number;
   sat: number;
   light: number;
-  feature: string;
 };
 
 export type BlendState = {
@@ -135,7 +134,7 @@ export function computeBlend(
   const coins: BlendedCoin[] = basket
     .filter((c) => merged[c.id] !== undefined)
     .map((c) => {
-      const sig = getVisualSignature(c.id, c.symbol);
+      const sig = getSignature(c.id);
       return {
         id: c.id,
         symbol: c.symbol,
@@ -146,7 +145,6 @@ export function computeBlend(
         hue: sig.hue,
         sat: sig.sat,
         light: sig.light,
-        feature: sig.feature,
       };
     })
     .sort((a, b) => b.weight - a.weight);
