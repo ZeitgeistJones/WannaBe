@@ -63,9 +63,12 @@ const FACE_KEYS: (keyof FaceParams)[] = [
   "eyeSize",
   "eyeHeight",
   "pupilDrop",
+  "pupilSize",
+  "lidDroop",
   "mouthCurve",
   "mouthWidth",
   "mouthOpen",
+  "mouthThickness",
 ];
 
 // circular-safe hue easing (so 350 -> 10 goes the short way)
@@ -300,24 +303,45 @@ export default function CreatureCanvas({
       const eyeDX = f.eyeSpacing * R * 0.55;
       const eyeR = Math.max(3, f.eyeSize * R * 0.16);
       const lidScale = Math.max(0.08, 1 - st.blinkAmount);
+      const lidCut = eyeY - eyeR + f.lidDroop * eyeR * 1.7;
 
       [-1, 1].forEach((dir) => {
         const ex = cx + dir * eyeDX;
+
+        ctx!.save();
+        ctx!.beginPath();
+        ctx!.rect(ex - eyeR * 1.5, lidCut, eyeR * 3, eyeR * 3.5);
+        ctx!.clip();
+
         ctx!.fillStyle = "rgba(255,255,255,0.94)";
         ctx!.beginPath();
         ctx!.ellipse(ex, eyeY, eyeR, eyeR * lidScale, 0, 0, Math.PI * 2);
         ctx!.fill();
+
         if (lidScale > 0.25) {
-          ctx!.fillStyle = "rgba(12,10,22,0.92)";
+          const pupilY = eyeY + f.pupilDrop * eyeR * 0.5;
+          const pupilR = eyeR * f.pupilSize;
+          ctx!.fillStyle = "rgba(12,10,22,0.94)";
           ctx!.beginPath();
-          ctx!.arc(
-            ex,
-            eyeY + f.pupilDrop * eyeR * 0.5,
-            eyeR * 0.42,
-            0,
-            Math.PI * 2
-          );
+          ctx!.arc(ex, pupilY, pupilR, 0, Math.PI * 2);
           ctx!.fill();
+
+          ctx!.fillStyle = "rgba(255,255,255,0.8)";
+          ctx!.beginPath();
+          ctx!.arc(ex - pupilR * 0.32, pupilY - pupilR * 0.32, pupilR * 0.22, 0, Math.PI * 2);
+          ctx!.fill();
+        }
+        ctx!.restore();
+
+        // heavy-lid crease line, only visible when there's real droop
+        if (f.lidDroop > 0.15) {
+          ctx!.strokeStyle = "rgba(12,10,22,0.55)";
+          ctx!.lineWidth = Math.max(1.5, eyeR * 0.16);
+          ctx!.lineCap = "round";
+          ctx!.beginPath();
+          ctx!.moveTo(ex - eyeR * 1.05, lidCut + eyeR * 0.12);
+          ctx!.quadraticCurveTo(ex, lidCut - eyeR * 0.22, ex + eyeR * 1.05, lidCut + eyeR * 0.12);
+          ctx!.stroke();
         }
       });
 
@@ -338,8 +362,10 @@ export default function CreatureCanvas({
         );
         ctx!.fill();
       } else {
-        ctx!.strokeStyle = "rgba(12,10,22,0.85)";
-        ctx!.lineWidth = Math.max(2, R * 0.025);
+        const dark = "rgba(12,10,22,0.88)";
+        const lip = `rgba(120, 74, 42, 0.94)`;
+        ctx!.strokeStyle = f.mouthThickness > 0.3 ? lip : dark;
+        ctx!.lineWidth = Math.max(2, R * (0.018 + f.mouthThickness * 0.11));
         ctx!.lineCap = "round";
         ctx!.beginPath();
         ctx!.moveTo(cx - mouthW / 2, mouthY);
@@ -350,6 +376,13 @@ export default function CreatureCanvas({
           mouthY
         );
         ctx!.stroke();
+
+        // thin dark outline on top of a thick lip band, like Pepe's line
+        if (f.mouthThickness > 0.3) {
+          ctx!.strokeStyle = dark;
+          ctx!.lineWidth = Math.max(1, R * 0.014);
+          ctx!.stroke();
+        }
       }
 
       rafRef.current = requestAnimationFrame(frame);

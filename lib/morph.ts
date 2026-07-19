@@ -15,14 +15,21 @@ export type FaceParams = {
   eyeSize: number; // 0..1
   eyeHeight: number; // -1..1, vertical position (negative = higher)
   pupilDrop: number; // 0..1, sad downward pupils
+  pupilSize: number; // 0..1, fraction of the eye the pupil fills (Pepe: huge)
+  lidDroop: number; // 0..1, how much a heavy eyelid covers the top of the eye
   mouthCurve: number; // -1 (frown) .. 1 (smile)
   mouthWidth: number; // 0..1
   mouthOpen: number; // 0..1
+  mouthThickness: number; // 0..1, thin dark line -> thick lip band
 };
+
+// signatures in the table below only need to override what makes them
+// distinctive - anything omitted falls back to NEUTRAL_FACE via getSignature()
+type PartialFace = Partial<FaceParams>;
 
 export type MemeSignature = {
   offsets: number[]; // N_POINTS radial offsets
-  face: FaceParams;
+  face: PartialFace;
   hue: number;
   sat: number;
   light: number;
@@ -69,9 +76,12 @@ const NEUTRAL_FACE: FaceParams = {
   eyeSize: 0.5,
   eyeHeight: -0.3,
   pupilDrop: 0,
+  pupilSize: 0.45,
+  lidDroop: 0.1,
   mouthCurve: 0.1,
   mouthWidth: 0.5,
   mouthOpen: 0.1,
+  mouthThickness: 0.14,
 };
 
 // ---- the signatures ----
@@ -80,21 +90,40 @@ const NEUTRAL_FACE: FaceParams = {
 
 const SIGNATURES: Record<string, MemeSignature> = {
   pepe: {
-    // flat wide head, eyes bulging on TOP, huge wide mouth region
+    // twin head-lobes with a center notch, wide bulging cheeks,
+    // tapered (not sharp) chin - the actual recognizable silhouette
     offsets: bump(
-      bump(bump(bump(zeros(), 0, 70, -0.06), -28, 34, 0.22), 28, 34, 0.22),
+      bump(
+        bump(
+          bump(
+            bump(bump(zeros(), -20, 32, 0.16), 20, 32, 0.16),
+            0,
+            16,
+            -0.05
+          ),
+          -98,
+          55,
+          0.3
+        ),
+        98,
+        55,
+        0.3
+      ),
       180,
-      150,
-      0.16
+      100,
+      -0.09
     ),
     face: {
-      eyeSpacing: 0.75,
-      eyeSize: 0.8,
-      eyeHeight: -0.55,
-      pupilDrop: 0.1,
-      mouthCurve: -0.15,
-      mouthWidth: 0.95,
-      mouthOpen: 0.15,
+      eyeSpacing: 0.42,
+      eyeSize: 0.85,
+      eyeHeight: -0.08,
+      pupilDrop: 0,
+      pupilSize: 0.82,
+      lidDroop: 0.42,
+      mouthCurve: -0.05,
+      mouthWidth: 0.85,
+      mouthOpen: 0,
+      mouthThickness: 0.5,
     },
     hue: 100,
     sat: 45,
@@ -322,7 +351,10 @@ const proceduralCache: Record<string, MemeSignature> = {};
 
 export function getSignature(id: string): MemeSignature {
   const key = id.toLowerCase();
-  if (SIGNATURES[key]) return SIGNATURES[key];
+  if (SIGNATURES[key]) {
+    const raw = SIGNATURES[key];
+    return { ...raw, face: { ...NEUTRAL_FACE, ...raw.face } };
+  }
   if (proceduralCache[key]) return proceduralCache[key];
 
   const h = hashString(key);
